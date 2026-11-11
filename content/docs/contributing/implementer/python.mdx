@@ -7,13 +7,13 @@ description: specformula-python 的框架依賴、架構設計、目錄結構與
 
 ## 概覽
 
-- 6 個 package：`specformula-plugin-api`（plugin 契約）、`specformula-core`（執行核心）、`specformula-bridge`（橋接層）、`specformula-behave`（BDD）、`specformula-dsl`（DSL 預處理）、`specformula-testcontainer`（Testcontainers 整合）。
+- 6 個 package：`specformula-plugin-api`（plugin 契約）、`specformula-core`（執行核心）、`specformula-bridge`（橋接層）、`specformula-bdd`（BDD 整合：共用層與 Behave adapter）、`specformula-dsl`（DSL 預處理）、`specformula-testcontainer`（Testcontainers 整合）。
 - 框架依賴：behave（BDD）、pytest、basedpyright（型別 strict）、ruff + import-linter、Hatchling（build）、DuckDB（預設測試 DB）。
 
 ## 架構設計
 
-- **強制分層**：ruff `banned-api` 擋跨層 import（`core` 不可 import `bridge` / `behave`）；測試也分層，不可跨層。
-- **同步執行**：core / bridge / behave 無 async、無 asyncio。
+- **強制分層**：ruff `banned-api` 擋跨層 import（`core` 不可 import `bridge` / `bdd`）；測試也分層，不可跨層。
+- **同步執行**：core / bridge / bdd 無 async、無 asyncio。
 - **Plugin**：step 由 `isa.yml` 的指令清單在 `before_all` 動態註冊。
 - **時間**：`runtime/clock.py` 一律回 timezone-aware datetime；scenario 時鐘可變，`before_scenario` 會 reset。
 
@@ -30,7 +30,7 @@ specformula-python/
    │  ├─ runtime/        # clock 等
    │  └─ http/
    ├─ specformula-bridge/        # 橋接層
-   ├─ specformula-behave/src/specformula/behave/   # hooks / matchers / plugin
+   ├─ specformula-bdd/src/specformula/bdd/   # integration / plugin / behave
    ├─ specformula-dsl/           # DSL 預處理
    └─ specformula-testcontainer/   # Testcontainers 整合
 ```
@@ -40,7 +40,7 @@ specformula-python/
 | 指令（api-call、entity-setup、time-control…） | `instructions/`（`api_call.py`、`time_control.py`…） |
 | 符號系統 | `symbols/`：`resolver.py`（VAR `$`、capture `>` `<`）、`constraints.py`（CAS `&`）、`time_expr.py`（TIME `@`）、`prefix.py`（`P:` `Q:` `H:` `B:`） |
 | spec reader | `specs/`（`isa/reader.py`、`api/reader.py`、`entity/reader.py`） |
-| BDD stepdef / hooks | `packages/specformula-behave/src/specformula/behave/` |
+| BDD stepdef / hooks | `packages/specformula-bdd/src/specformula/bdd/behave/`（共用生命週期在 `bdd/integration/`） |
 
 ## 環境安裝
 
@@ -92,5 +92,6 @@ uv run --group typing basedpyright  # 型別
 | `python-0006` | SSOT / ISA TCK 同步慣例 |
 | `python-0007` | Plugin 架構（uv workspace、behave） |
 | `python-0008` | DSL 預處理輸出位置 |
+| `python-0011` | BDD 整合層與 framework adapter 的責任分離 |
 
 寫法見 [writing-project-adr](/docs/contributing/implementer/writing-project-adr)。
