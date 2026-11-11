@@ -127,7 +127,7 @@ instructions:
 | `name` | 資料源名稱（必填） | — |
 | `resource_path` | DDL 與 mapping 檔案在 classpath 中的路徑（必填） | — |
 | `project_path` | DDL 與 mapping 檔案在專案中的路徑（供 Lint 使用，必填） | — |
-| `db_type` | 資料庫類型：`embedded`、`postgresql`、`mysql`、`mssql`。`embedded` 為「框架選實作」抽象代名（Java→H2、C#→sqlite-style、Python→DuckDB）。 | `embedded` |
+| `db_type` | 資料庫類型：`embedded`、`postgresql`、`mysql`、`mssql`。`embedded` 為「框架選實作」抽象代名（Java→H2、C#→sqlite-style、Python→SQLite）。 | `embedded` |
 | `schema` | 指定 DataSource 連線的預設 schema（選填） | 資料庫預設值 |
 
 ### Schema 設定
