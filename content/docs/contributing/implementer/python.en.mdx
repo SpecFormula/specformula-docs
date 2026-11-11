@@ -8,7 +8,7 @@ description: specformula-python frameworks, architecture, directory layout, and 
 ## Overview
 
 - 6 packages: `specformula-plugin-api` (plugin contract), `specformula-core` (execution core), `specformula-bridge` (bridge layer), `specformula-bdd` (BDD integration: shared layer and Behave adapter), `specformula-dsl` (DSL preprocessing), `specformula-testcontainer` (Testcontainers integration).
-- Framework dependencies: behave (BDD), pytest, basedpyright (strict typing), ruff + import-linter, Hatchling (build), DuckDB (default test DB).
+- Framework dependencies: behave (BDD), pytest, basedpyright (strict typing), ruff + import-linter, Hatchling (build), SQLite (runtime backend for `embedded`, Python standard library).
 
 ## Architecture
 
@@ -44,30 +44,25 @@ specformula-python/
 
 ## Environment setup
 
-Python 3.10+ (`.python-version`). Non-DuckDB DB tests need Docker or a compatible container runtime. Pick one of:
+Python 3.10+ (`.python-version`). DB tests other than `embedded` (SQLite) need Docker or a compatible container runtime.
 
-**uv (recommended)** — first [install uv](https://docs.astral.sh/uv/getting-started/installation/):
+First [install uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
 cd specformula-python
-uv sync --all-groups        # install all dependency groups
+uv sync --all-packages --all-groups   # install workspace packages and dev dependencies
 ```
 
-**pip 25.1+** (older pip lacks `--group`):
-
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e . --group lint --group typing --group test
-```
-
-After that, run every command (ruff, pytest, behave) inside the venv.
+This environment is for editing and static checks; tests run through `scripts/acceptance.py` in each package's isolated environment.
 
 ## Build and test
 
 ```bash
-uv run --group test behave          # BDD (DuckDB by default, no Docker)
-uv run --group test behave -D db.type=postgresql  # switch DB (needs Docker)
-uv run --group test pytest          # unit
+uv run --locked scripts/acceptance.py accept run            # full acceptance (embedded, no Docker)
+uv run --locked scripts/acceptance.py accept run --docker   # add container databases (needs Docker)
+uv run --locked scripts/acceptance.py accept list --scope all   # list items and commands without running
+uv run --locked scripts/acceptance.py packages exec --package specformula-core --group test -- pytest -x -q tests/plugin/test_registry.py   # pytest for one package
+uv run --locked scripts/acceptance.py packages exec --package specformula-core --group bdd -- behave --tags @api_call   # behave for one package
 uv run --group lint ruff format --check   # format (before ruff check)
 uv run --group typing basedpyright  # types
 ```
@@ -92,6 +87,8 @@ Under `specformula-python/specs/adr/`, prefix `python-`:
 | `python-0006` | SSOT / ISA TCK sync conventions |
 | `python-0007` | Plugin architecture (uv workspace, behave) |
 | `python-0008` | DSL preprocess output location |
+| `python-0009` | Line endings in plain-text comparison |
+| `python-0010` | SQLite as the `embedded` runtime backend |
 | `python-0011` | Separating the BDD integration layer from framework adapters |
 
 How to write them: [writing-project-adr](/docs/contributing/implementer/writing-project-adr).

@@ -8,7 +8,7 @@ description: specformula-python 的框架依賴、架構設計、目錄結構與
 ## 概覽
 
 - 6 個 package：`specformula-plugin-api`（plugin 契約）、`specformula-core`（執行核心）、`specformula-bridge`（橋接層）、`specformula-bdd`（BDD 整合：共用層與 Behave adapter）、`specformula-dsl`（DSL 預處理）、`specformula-testcontainer`（Testcontainers 整合）。
-- 框架依賴：behave（BDD）、pytest、basedpyright（型別 strict）、ruff + import-linter、Hatchling（build）、DuckDB（預設測試 DB）。
+- 框架依賴：behave（BDD）、pytest、basedpyright（型別 strict）、ruff + import-linter、Hatchling（build）、SQLite（`embedded` 的 runtime backend，Python 標準函式庫）。
 
 ## 架構設計
 
@@ -44,30 +44,25 @@ specformula-python/
 
 ## 環境安裝
 
-Python 3.10+（`.python-version`）。跑非 DuckDB 的 DB 測試需要 Docker 或相容容器 runtime。兩種方式擇一：
+Python 3.10+（`.python-version`）。跑 `embedded`（SQLite）以外的 DB 測試需要 Docker 或相容容器 runtime。
 
-**uv（推薦）** — 先[裝 uv](https://docs.astral.sh/uv/getting-started/installation/)：
+先[裝 uv](https://docs.astral.sh/uv/getting-started/installation/)：
 
 ```bash
 cd specformula-python
-uv sync --all-groups        # 安裝全部 dependency-group
+uv sync --all-packages --all-groups   # 安裝 workspace 套件與開發相依
 ```
 
-**pip 25.1+**（舊版不支援 `--group`）：
-
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows：.venv\Scripts\activate
-pip install -e . --group lint --group typing --group test
-```
-
-之後所有指令（ruff、pytest、behave）都要在 venv 內跑。
+這是編輯與靜態檢查用的環境；測試由 `scripts/acceptance.py` 在各 package 的隔離環境執行。
 
 ## 建置與測試
 
 ```bash
-uv run --group test behave          # BDD（預設 DuckDB，免 Docker）
-uv run --group test behave -D db.type=postgresql  # 換 DB（需 Docker）
-uv run --group test pytest          # 單元
+uv run --locked scripts/acceptance.py accept run            # 完整驗收（embedded，免 Docker）
+uv run --locked scripts/acceptance.py accept run --docker   # 加上容器資料庫（需 Docker）
+uv run --locked scripts/acceptance.py accept list --scope all   # 只列出項目與命令，不執行
+uv run --locked scripts/acceptance.py packages exec --package specformula-core --group test -- pytest -x -q tests/plugin/test_registry.py   # 單一 package 的 pytest
+uv run --locked scripts/acceptance.py packages exec --package specformula-core --group bdd -- behave --tags @api_call   # 單一 package 的 behave
 uv run --group lint ruff format --check   # 格式（在 ruff check 之前）
 uv run --group typing basedpyright  # 型別
 ```
@@ -92,6 +87,8 @@ uv run --group typing basedpyright  # 型別
 | `python-0006` | SSOT / ISA TCK 同步慣例 |
 | `python-0007` | Plugin 架構（uv workspace、behave） |
 | `python-0008` | DSL 預處理輸出位置 |
+| `python-0009` | 純文字比較的行尾處理 |
+| `python-0010` | SQLite 作為 `embedded` runtime backend |
 | `python-0011` | BDD 整合層與 framework adapter 的責任分離 |
 
 寫法見 [writing-project-adr](/docs/contributing/implementer/writing-project-adr)。
