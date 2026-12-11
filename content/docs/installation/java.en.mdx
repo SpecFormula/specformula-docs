@@ -13,13 +13,24 @@ The Java implementation is split into Maven modules:
 | `specformula-testcontainer` | Testcontainers database setup and cleanup. |
 | `specformula-dsl` | DSL preprocessing Maven plugin. |
 
-## Development install
+## Version
 
-Install Java modules into the local Maven repository from this repo:
+Released versions are on Maven Central (`ai.specformula`); the current one is `0.0.8`. Define a version property in `pom.xml` and reference it from the dependencies below:
+
+```xml
+<properties>
+  <specformula.version>0.0.8</specformula.version>
+</properties>
+```
+
+Pin an exact `0.0.x` version; do not use version ranges, `LATEST` or `RELEASE`. Maven Central also carries a `1.0.0` that was published (2026-03) before `0.0.1-beta`. It is not a successor of `0.0.x`, but it has the highest version number, so ranges and update bots treat it as the newest release.
+
+### Development build (optional)
+
+To use unreleased code, install from the framework repo into the local Maven repository and set the version to `0.0.0-SNAPSHOT`:
 
 ```bash
-cd specformula-java
-mvn clean install -DskipTests
+mvn -f specformula-java/pom.xml clean install -DskipTests
 ```
 
 ## Test project dependencies

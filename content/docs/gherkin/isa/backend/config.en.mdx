@@ -29,7 +29,7 @@ config:
   api:
     resource_path: specs/api
     project_path: my-project/src/test/resources/specs/api
-    time_format: ISO
+    time_format: iso
   data:
     source:
       - name: default
@@ -45,10 +45,12 @@ instructions:
   - name: Data preparation
     format: ^prepare a (?P<entity>[\w\s]+), with table:$
     instruction_type: entity_setup
+    data_format: data_table
 
   - name: API call
     format: ^\((?:No Actor|UID="(?P<userId>\$[\w.]+)")\) (?P<summary>.+?), call table:$
     instruction_type: api_call
+    data_format: data_table
 
   - name: API call (JSON)
     format: ^\((?:No Actor|UID="(?P<userId>\$[\w.]+)")\) (?P<summary>.+?), call JSON:$
@@ -58,6 +60,7 @@ instructions:
   - name: Response validation
     format: ^(?P<summary>.+?)\((?P<status_code>\d{3})\) response,?\s*with table:$
     instruction_type: response_validate
+    data_format: data_table
 
   - name: Response validation (JSON)
     format: ^(?P<summary>.+?)\((?P<status_code>\d{3})\) response,?\s*with JSON:$
@@ -67,6 +70,7 @@ instructions:
   - name: Database validation
     format: ^should exist a (?P<entity>[\w\s]+), with table:$
     instruction_type: entity_validate
+    data_format: data_table
 
   - name: Database validation (JSON)
     format: ^should exist a (?P<entity>[\w\s]+), with json:$
@@ -76,6 +80,7 @@ instructions:
   - name: Database non-existence validation
     format: ^should not exist a (?P<entity>[\w\s]+), with table:$
     instruction_type: entity_non_existence_validate
+    data_format: data_table
 
   - name: Data preparation (JSON)
     format: ^prepare a (?P<entity>[\w\s]+), with json:$
@@ -91,7 +96,7 @@ instructions:
 |-------|-------------|---------|
 | `resource_path` | API Spec path in classpath (required) | — |
 | `project_path` | API Spec path in project, for Lint (required) | — |
-| `time_format` | Output format for time expressions | `ISO` |
+| `time_format` | Output format for time expressions | `iso` |
 
 - `resource_path`: The classpath used at test runtime — the framework reads Spec files from this path
 - `project_path`: The file path in source code — used by Lint tools to locate files and report error positions
@@ -100,11 +105,11 @@ instructions:
 
 | Value | Output Example |
 |-------|----------------|
-| `ISO` (default) | `"2025-12-25T14:30:00+08:00"` |
-| `TIMESTAMP` | `1766735400000` (Unix milliseconds) |
-| `EPOCH` | `1766735400` (Unix seconds) |
-| `DATE_ONLY` | `"2025-12-25"` |
-| `TIME_ONLY` | `"14:30:00"` |
+| `iso` (default) | `"2025-12-25T14:30:00+08:00"` |
+| `timestamp` | `1766735400000` (Unix milliseconds) |
+| `epoch` | `1766735400` (Unix seconds) |
+| `date_only` | `"2025-12-25"` |
+| `time_only` | `"14:30:00"` |
 
 ## Database Configuration
 
@@ -204,7 +209,7 @@ Given prepare a user, with table:
 
 Default rules:
 
-- Built-in ISA instructions default to `data_table` when `data_format` is omitted.
+- Built-in table-based ISA instructions default to `data_table` when `data_format` is omitted, except `response_validate`, which must declare it (otherwise `SPEC_ISA_INSTRUCTION_DATA_FORMAT_MISSING`). The Java runtime (0.0.8) currently treats an omitted `data_format` as `none` and rejects the instruction at startup, so declaring it explicitly is the portable choice.
 - `instruction_type: custom` defaults to `none` when `data_format` is omitted; the user-defined Step Definition owns the behavior and the ISA runtime does not parse a payload.
 - JSON DocString steps must set `data_format: json`.
 - Plain-text DocString steps must set `data_format: text` to avoid being treated as no-payload or JSON.

@@ -29,7 +29,7 @@ config:
   api:
     resource_path: specs/api
     project_path: my-project/src/test/resources/specs/api
-    time_format: ISO
+    time_format: iso
   data:
     source:
       - name: default
@@ -45,10 +45,12 @@ instructions:
   - name: Data preparation
     format: ^準備一個(?P<entity>[\u4e00-\u9fffa-zA-Z0-9_]+), with table:$
     instruction_type: entity_setup
+    data_format: data_table
 
   - name: API call
     format: ^\((?:No Actor|UID="(?P<userId>\$[\w.]+)")\) (?P<summary>.+?), call table:$
     instruction_type: api_call
+    data_format: data_table
 
   - name: API call (JSON)
     format: ^\((?:No Actor|UID="(?P<userId>\$[\w.]+)")\) (?P<summary>.+?), call JSON:$
@@ -58,6 +60,7 @@ instructions:
   - name: Response validation
     format: ^(?P<summary>.+?)\((?P<status_code>\d{3})\)回應,?\s*with table:$
     instruction_type: response_validate
+    data_format: data_table
 
   - name: Response validation (JSON)
     format: ^(?P<summary>.+?)\((?P<status_code>\d{3})\)回應為,?\s*with JSON:$
@@ -67,6 +70,7 @@ instructions:
   - name: Database validation
     format: ^應該存在一個(?P<entity>[\u4e00-\u9fffa-zA-Z0-9_]+), with table:$
     instruction_type: entity_validate
+    data_format: data_table
 
   - name: Database validation (JSON)
     format: ^應該存在一個(?P<entity>[\u4e00-\u9fffa-zA-Z0-9_]+), with json:$
@@ -76,6 +80,7 @@ instructions:
   - name: Database non-existence validation
     format: ^應該不存在一個(?P<entity>[\u4e00-\u9fffa-zA-Z0-9_]+), with table:$
     instruction_type: entity_non_existence_validate
+    data_format: data_table
 
   - name: Data preparation (JSON)
     format: ^準備一個(?P<entity>[\u4e00-\u9fffa-zA-Z0-9_]+), with json:$
@@ -91,7 +96,7 @@ instructions:
 |------|------|--------|
 | `resource_path` | API Spec 在 classpath 中的路徑（必填） | — |
 | `project_path` | API Spec 在專案中的路徑（供 Lint 使用，必填） | — |
-| `time_format` | 時間表達式的輸出格式 | `ISO` |
+| `time_format` | 時間表達式的輸出格式 | `iso` |
 
 - `resource_path`：測試執行時的 classpath 路徑，框架用來讀取 Spec 檔案
 - `project_path`：原始碼中的檔案路徑，供 Lint 工具定位檔案並報告錯誤位置
@@ -100,11 +105,11 @@ instructions:
 
 | 值 | 輸出範例 |
 |----|----------|
-| `ISO`（預設） | `"2025-12-25T14:30:00+08:00"` |
-| `TIMESTAMP` | `1766735400000`（Unix 毫秒） |
-| `EPOCH` | `1766735400`（Unix 秒） |
-| `DATE_ONLY` | `"2025-12-25"` |
-| `TIME_ONLY` | `"14:30:00"` |
+| `iso`（預設） | `"2025-12-25T14:30:00+08:00"` |
+| `timestamp` | `1766735400000`（Unix 毫秒） |
+| `epoch` | `1766735400`（Unix 秒） |
+| `date_only` | `"2025-12-25"` |
+| `time_only` | `"14:30:00"` |
 
 ## 資料庫配置
 
@@ -204,7 +209,7 @@ Given 準備一個使用者, with table:
 
 預設規則：
 
-- 內建 ISA 指令若未指定 `data_format`，預設為 `data_table`。
+- 內建帶表格的 ISA 指令若未指定 `data_format`，預設為 `data_table`；`response_validate` 例外，必須明寫（否則拋 `SPEC_ISA_INSTRUCTION_DATA_FORMAT_MISSING`）。Java runtime（0.0.8）目前會把省略當成 `none`，並在啟動時拒絕該指令，所以明寫 `data_format` 才能在各語言通用。
 - `instruction_type: custom` 若未指定 `data_format`，預設為 `none`，代表 Step Definition 自行決定行為且不由 ISA runtime 解析 payload。
 - JSON DocString 必須設定 `data_format: json`。
 - 純文字 DocString 必須設定 `data_format: text`，避免被誤判成無 payload 或 JSON。

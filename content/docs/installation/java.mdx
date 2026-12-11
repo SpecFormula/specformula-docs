@@ -13,13 +13,24 @@ Java 實作由多個 Maven module 組成：
 | `specformula-testcontainer` | Testcontainers database setup and cleanup。 |
 | `specformula-dsl` | DSL preprocessing Maven plugin。 |
 
-## 開發版安裝
+## 版本
 
-在目前 repo 內先安裝 Java modules 到 local Maven repository：
+已發布的版本在 Maven Central（`ai.specformula`），目前是 `0.0.8`。在 `pom.xml` 定義版本 property，下面的依賴都引用它：
+
+```xml
+<properties>
+  <specformula.version>0.0.8</specformula.version>
+</properties>
+```
+
+版本請寫死成具體的 `0.0.x`，不要用版本範圍、`LATEST` 或 `RELEASE`：Maven Central 上另有一個 `1.0.0`，發布時間（2026-03）早於 `0.0.1-beta`，不是 `0.0.x` 的後續版本，但它的版號最大，版本範圍與升版工具會把它當成最新版。
+
+### 開發版（選讀）
+
+要用尚未發布的程式碼，從框架 repo 安裝到 local Maven repository，版本改成 `0.0.0-SNAPSHOT`：
 
 ```bash
-cd specformula-java
-mvn clean install -DskipTests
+mvn -f specformula-java/pom.xml clean install -DskipTests
 ```
 
 ## 測試專案依賴

@@ -3,7 +3,7 @@ title: C# / Reqnroll
 description: 使用 .NET、Reqnroll 與 xUnit 導入 SpecFormula
 ---
 
-C# 實作目前基於 .NET 10 與 Reqnroll 3。開發版以 ProjectReference 導入；正式 NuGet 套件發佈後，這一頁應更新為 `dotnet add package` 指令。
+C# 實作目前基於 .NET 10 與 Reqnroll 3。NuGet 上已發布 `0.0.1`（2026-05）；之後才加入的功能要用開發版，以 ProjectReference 導入。
 
 ## 模組
 
@@ -17,7 +17,18 @@ C# 實作目前基於 .NET 10 與 Reqnroll 3。開發版以 ProjectReference 導
 
 ## 測試專案參考
 
-開發版測試專案可先使用 ProjectReference：
+使用 NuGet 已發布的版本（請寫死版本）：
+
+```xml
+<ItemGroup>
+  <PackageReference Include="SpecFormula.Core" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.AspNetCore" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.Reqnroll" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.Testcontainers" Version="0.0.1" />
+</ItemGroup>
+```
+
+使用開發版時改用 ProjectReference：
 
 ```xml
 <ItemGroup>
