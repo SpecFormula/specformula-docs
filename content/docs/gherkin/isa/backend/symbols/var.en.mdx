@@ -111,8 +111,8 @@ Data:    | <fieldName  | normalData  | <otherField |
 | >agentId |
 | <id      |  # id is null → agentId = null
 
-# Variable not found → returns original string
-| $undefinedVar |  # → string "$undefinedVar"
+# Variable not found → throws SYMBOL_VAR_KEY_NOT_FOUND (details.key = "undefinedVar")
+| $undefinedVar |
 ```
 
 ### String Interpolation Edge Cases

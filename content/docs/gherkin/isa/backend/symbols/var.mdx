@@ -111,8 +111,8 @@ Data:    | <fieldName  | normalData  | <otherField |
 | >agentId |
 | <id      |  # id 為 null → agentId = null
 
-# 變數未找到 → 回傳原始字串
-| $undefinedVar |  # → 字串 "$undefinedVar"
+# 變數未找到 → 拋出 SYMBOL_VAR_KEY_NOT_FOUND（details.key = "undefinedVar"）
+| $undefinedVar |
 ```
 
 ### 字串內插邊界
