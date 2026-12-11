@@ -3,7 +3,7 @@ title: C# / Reqnroll
 description: Adopt SpecFormula with .NET, Reqnroll, and xUnit
 ---
 
-The C# implementation currently targets .NET 10 and Reqnroll 3. The development version uses ProjectReference; once official NuGet packages are released, this page should be updated with `dotnet add package` commands.
+The C# implementation currently targets .NET 10 and Reqnroll 3. Version `0.0.1` is published on NuGet (2026-05); features added after that need the development version, referenced with ProjectReference.
 
 ## Projects
 
@@ -17,7 +17,18 @@ The C# implementation currently targets .NET 10 and Reqnroll 3. The development 
 
 ## Test project references
 
-Development test projects can use ProjectReference:
+To use the published NuGet version (pin the version):
+
+```xml
+<ItemGroup>
+  <PackageReference Include="SpecFormula.Core" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.AspNetCore" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.Reqnroll" Version="0.0.1" />
+  <PackageReference Include="SpecFormula.Testcontainers" Version="0.0.1" />
+</ItemGroup>
+```
+
+To use the development version, reference the projects instead:
 
 ```xml
 <ItemGroup>
